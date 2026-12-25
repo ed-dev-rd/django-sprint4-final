@@ -61,6 +61,9 @@ class Post(PublishedAndCreatedAt):
         verbose_name='Категория'
     )
 
+    image = models.ImageField('Изображение', upload_to='post_images',
+                              blank=True)
+
     class Meta:
         default_related_name = 'posts'
         verbose_name = 'публикация'
@@ -69,3 +72,23 @@ class Post(PublishedAndCreatedAt):
 
     def __str__(self) -> str:
         return self.title[:STR_LENGTH]
+
+
+class Comment(models.Model):
+    text = models.TextField('Текст комментария')
+    post = models.ForeignKey(
+        Post, on_delete=models.CASCADE, related_name='comments',
+        verbose_name='Публикация'
+    )
+    author = models.ForeignKey(
+        User, on_delete=models.CASCADE, verbose_name='Автор комментария'
+    )
+    created_at = models.DateTimeField('Добавлено', auto_now_add=True)
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
+
+    def __str__(self):
+        return self.text[:STR_LENGTH]

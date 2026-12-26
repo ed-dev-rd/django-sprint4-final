@@ -20,7 +20,7 @@ def published_filter():
 def posts_with_related(posts):
     return posts.select_related(
         'author', 'category', 'location'
-    ).annotate(comment_count=Count('comments')).order_by('-pub_date', '-pk')
+    ).annotate(comment_count=Count('comments')).order_by(*Post._meta.ordering)
 
 
 def filtered_select_posts(posts):
@@ -46,7 +46,10 @@ def index(request):
 
 
 def post_detail(request, post_id):
-    post = visible_post(request, post_id)
+    posts = Post.objects.select_related('author', 'category', 'location')
+    post = get_object_or_404(posts, pk=post_id)
+    if post.author != request.user:
+        post = get_object_or_404(posts.filter(published_filter()), pk=post_id)
     return render(request, 'blog/detail.html', {
         'post': post,
         'form': CommentForm(),
@@ -92,7 +95,7 @@ def edit_profile(request):
 @login_required
 def create_post(request):
     form = PostForm(
-        request.POST if request.method == 'POST' else None,
+        request.POST or None,
         request.FILES or None,
     )
     if form.is_valid():
@@ -109,7 +112,7 @@ def edit_post(request, post_id):
     if post.author_id != request.user.pk:
         return redirect('blog:post_detail', post_id=post_id)
     form = PostForm(
-        request.POST if request.method == 'POST' else None,
+        request.POST or None,
         request.FILES or None,
         instance=post,
     )

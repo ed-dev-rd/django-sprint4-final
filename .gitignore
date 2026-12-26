@@ -150,3 +150,8 @@ media/
 
 sent_emails/
 
+
+# Generated static files and original layout archives
+static/
+static-dev/
+html/
